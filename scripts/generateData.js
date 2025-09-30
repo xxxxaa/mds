@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 
 // 解析 AI 工具目录数据
 async function parseAIToolsData() {
-  const baseDir = path.join(__dirname, '../../prompt/system-prompts-and-models-of-ai-tools');
+  const baseDir = path.join(__dirname, '../prompt/system-prompts-and-models-of-ai-tools');
   const tools = [];
 
   console.log('Parsing AI tools data from:', baseDir);
