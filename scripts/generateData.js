@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 
 // 解析 AI 工具目录数据
 async function parseAIToolsData() {
-  const baseDir = path.join(__dirname, '../prompt/system-prompts-and-models-of-ai-tools');
+  const baseDir = path.join(__dirname, '../public/data');
   const tools = [];
 
   console.log('Parsing AI tools data from:', baseDir);
@@ -15,21 +15,18 @@ async function parseAIToolsData() {
   try {
     const entries = fs.readdirSync(baseDir, { withFileTypes: true });
 
-    // 需要跳过的目录
-    const skipDirectories = ['assets'];
+    // 需要跳过的文件
+    const skipFiles = ['stats.json', 'tools.json', 'assets.json'];
 
     for (const entry of entries) {
-      if (entry.isDirectory() &&
-          !entry.name.startsWith('.') &&
-          !skipDirectories.includes(entry.name)) {
-        console.log(`Processing tool: ${entry.name}`);
-        const toolDir = path.join(baseDir, entry.name);
-        const toolData = await parseToolDirectory(toolDir, entry.name);
+      if (entry.isFile() && 
+          entry.name.endsWith('.json') && 
+          !skipFiles.includes(entry.name)) {
+        console.log(`Processing tool file: ${entry.name}`);
+        const toolData = await parseToolFile(path.join(baseDir, entry.name), entry.name);
         if (toolData) {
           tools.push(toolData);
         }
-      } else if (skipDirectories.includes(entry.name)) {
-        console.log(`Skipping directory: ${entry.name}`);
       }
     }
   } catch (error) {
@@ -37,6 +34,42 @@ async function parseAIToolsData() {
   }
 
   return tools;
+}
+
+// 解析单个工具 JSON 文件
+async function parseToolFile(filePath, filename) {
+  try {
+    const content = fs.readFileSync(filePath, 'utf-8');
+    const toolData = JSON.parse(content);
+    
+    // 确保工具数据有正确的结构
+    if (toolData && typeof toolData === 'object') {
+      // 如果数据已经有正确的结构，直接返回
+      if (toolData.name && toolData.slug) {
+        return toolData;
+      }
+      
+      // 否则，尝试从文件名推断工具信息
+      const name = filename.replace('.json', '');
+      const slug = name.toLowerCase().replace(/[\s&]+/g, '-').replace(/[^a-z0-9-]/g, '');
+      
+      return {
+        name: name,
+        slug: slug,
+        prompts: toolData.prompts || [],
+        tools: toolData.tools || [],
+        readme: toolData.readme || null,
+        lastModified: toolData.lastModified || new Date().toISOString(),
+        isCollection: toolData.isCollection || false,
+        subApps: toolData.subApps || []
+      };
+    }
+  } catch (error) {
+    console.error(`Error parsing tool file ${filePath}:`, error);
+    return null;
+  }
+  
+  return null;
 }
 
 // 解析单个工具目录
