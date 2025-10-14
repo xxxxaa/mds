@@ -1,14 +1,14 @@
 {
-  "totalTools": 35,
-  "totalPrompts": 73,
-  "totalToolConfigs": 11,
+  "totalTools": 29,
+  "totalPrompts": 68,
+  "totalToolConfigs": 12,
   "toolsWithReadme": 0,
   "categories": {
-    "Code Editors": 9,
-    "Other": 19,
+    "Other": 15,
+    "Code Editors": 7,
     "AI Assistants": 3,
     "Productivity Tools": 1,
     "Development Platforms": 3
   },
-  "lastUpdated": "2025-10-14T03:59:22.130Z"
+  "lastUpdated": "2025-10-14T06:07:06.325Z"
 }

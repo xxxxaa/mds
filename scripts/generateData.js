@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 
 // 解析 AI 工具目录数据
 async function parseAIToolsData() {
-  const baseDir = path.join(__dirname, '../public/data');
+  const baseDir = path.join(__dirname, '../prompt/system-prompts-and-models-of-ai-tools');
   const tools = [];
 
   console.log('Parsing AI tools data from:', baseDir);
@@ -15,16 +15,11 @@ async function parseAIToolsData() {
   try {
     const entries = fs.readdirSync(baseDir, { withFileTypes: true });
 
-    // 需要跳过的文件
-    const skipFiles = ['stats.json', 'tools.json', 'assets.json'];
-
     for (const entry of entries) {
-      if (entry.isFile() && 
-          entry.name.endsWith('.json') && 
-          !skipFiles.includes(entry.name)) {
-        console.log(`Processing tool file: ${entry.name}`);
-        const toolData = await parseToolFile(path.join(baseDir, entry.name), entry.name);
-        if (toolData) {
+      if (entry.isDirectory()) {
+        console.log(`Processing tool directory: ${entry.name}`);
+        const toolData = await parseToolDirectory(path.join(baseDir, entry.name), entry.name);
+        if (toolData && (toolData.prompts.length > 0 || toolData.tools.length > 0)) {
           tools.push(toolData);
         }
       }
