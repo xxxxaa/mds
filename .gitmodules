@@ -1,0 +1,3 @@
+[submodule "prompt/system-prompts-and-models-of-ai-tools"]
+	path = prompt/system-prompts-and-models-of-ai-tools
+	url = https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools.git
